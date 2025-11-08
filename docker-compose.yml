@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: medical-appointment-db
+    environment:
+      MYSQL_ROOT_PASSWORD: jayjosJ25.
+      MYSQL_DATABASE: wellflowsyncdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: appuserpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - medical-network
+
+  backend:
+    build:
+      context: ./MEDICAL_APPOINTMENT_SYSTEM_BACKEND
+      dockerfile: Dockerfile
+    container_name: medical-appointment-backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: wellflowsyncdb
+      DB_USER: appuser
+      DB_PASSWORD: appuserpassword
+    ports:
+      - "9096:8080"
+    depends_on:
+      - mysql
+    networks:
+      - medical-network
+
+  frontend:
+    build:
+      context: ./MEDICAL_APPOINTMENT_SYSTEM_FRONTEND
+      dockerfile: Dockerfile
+    container_name: medical-appointment-frontend
+    environment:
+      REACT_APP_API_BASE_URL: http://localhost:9096
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    networks:
+      - medical-network
+
+volumes:
+  mysql_data:
+
+networks:
+  medical-network:
+    driver: bridge
